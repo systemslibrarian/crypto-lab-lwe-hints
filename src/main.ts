@@ -569,9 +569,9 @@ interface CalcScenario {
   nExp: number;
 }
 const CALC_SCENARIOS: CalcScenario[] = [
-  { label: 'Hardened / masked deployment', rate: 0.01, ops: 3000, h: 32, nExp: 15 }, //  30 → safe
-  { label: 'EM campaign, partial masking', rate: 0.05, ops: 4000, h: 32, nExp: 15 }, // 200 → manageable
-  { label: 'Unprotected DPA capture', rate: 0.2, ops: 3000, h: 32, nExp: 15 }, // 600 → dangerous
+  { label: 'Low assumed rate', rate: 0.01, ops: 3000, h: 32, nExp: 15 }, // 30 hints
+  { label: 'Medium assumed rate', rate: 0.05, ops: 4000, h: 32, nExp: 15 }, // 200 hints
+  { label: 'High assumed rate', rate: 0.2, ops: 3000, h: 32, nExp: 15 }, // 600 hints
 ];
 
 function buildScenarios(): void {

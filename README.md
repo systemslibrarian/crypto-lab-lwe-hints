@@ -95,7 +95,7 @@ The page is a guided path from "what is even leaking?" to "why is the cost
    descriptive comparison.
 8. **Where hints come from** + **threat-scenario calculator** — real leakage
    channels (DPA / cache / EM) and neutral proximity-to-budget labels, with
-   the leak-rate knob annotated with realistic anchors. Below it, **paste your own
+   three hypothetical rates for the arithmetic examples. Below it, **paste your own
    leakage profile**: one number per period, newline- or comma-separated, with
    `label:` prefixes and `#` comments, and the page finds the period at which the
    running total crosses `C·h·log₂h` for the selected regime. Bad lines are reported

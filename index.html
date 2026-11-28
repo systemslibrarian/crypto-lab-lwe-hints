@@ -308,11 +308,11 @@
             it smears every equation just enough that no efficient solver is known.
           </p>
           <p>
-            A <strong>side-channel hint</strong> is an <em>extra, cleaner equation
-            about <code>s</code></em> that leaks out of the hardware — not from the
-            math, but from power draw, timing, or EM while the device computes with
-            <code>s</code>. Each hint is one more constraint, and (unlike the LWE
-            rows) it can be noise-free or only lightly noisy. The whole question of
+            A <strong>side-channel hint</strong> in this model is an additional
+            mathematical constraint on <code>s</code>. Power, timing and
+            electromagnetic measurements are physical observations. Whether they
+            yield a usable constraint, and how noisy it is, depends on the device
+            and how the observations are interpreted. The whole question of
             this demo is: <strong>how many such hints does it take to finish off
             <code>s</code>?</strong>
           </p>
@@ -620,8 +620,8 @@
       <section class="card" id="calculator">
         <h2>Threat-scenario calculator</h2>
         <p class="muted">
-          Estimate whether your deployment leaks enough hints to cross the
-          new-method threshold for the selected <code>(n, h)</code>. Outputs are
+          Choose a hypothetical hint rate and operation count to compare their
+          product with the modeled hint budget for <code>(n, h)</code>. Outputs are
           <span class="badge badge-heuristic">heuristic · GAA-based</span>.
         </p>
 
@@ -632,26 +632,23 @@
 
         <div class="calc-grid">
           <label class="calc-row">
-            <span>Hints leaked per operation
-              <span class="calc-hint muted">illustrative: a well-masked NTT might leak
-              ~0.005; an unprotected DPA-friendly multiply ~0.1–0.3. Presets below
-              set realistic anchors.</span>
+            <span>Assumed usable hints per operation
+              <span class="calc-hint muted">For example, 0.05 means one usable hint
+              per 20 operations on average in this scenario.</span>
             </span>
             <input type="number" id="calc-rate" min="0" step="0.001" value="0.05"
               aria-describedby="calc-rate-help" />
           </label>
           <label class="calc-row">
-            <span>Operations (secret-dependent traces captured)</span>
+            <span>Number of operations</span>
             <input type="number" id="calc-ops" min="0" step="1" value="5000" />
           </label>
         </div>
         <p class="calc-help muted" id="calc-rate-help">
-          The <strong>leak rate</strong> is not from the paper — it depends entirely
-          on your hardware and countermeasures (see <a href="#origins">Where hints
-          come from</a>). It is the knob a defender actually controls: masking, shuffling,
-          and rate-limiting all push it toward zero. The scenario buttons above set it to
-          illustrative values so the arithmetic has concrete anchors. They are not
-          measurements of a real deployment.
+          The three presets use invented rates to illustrate the arithmetic.
+          Estimating a rate for a device requires measurements and a validated
+          interpretation of those measurements as usable hints.
+          See <a href="#origins">Where hints come from</a>.
         </p>
 
         <!-- Proximity to the modeled budget; intentionally not a security verdict. -->
