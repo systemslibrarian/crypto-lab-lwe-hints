@@ -567,17 +567,16 @@
         <dl class="atk-grid">
           <dt>Predicted spread √(h·σ²)</dt><dd id="gaa-predicted">—</dd>
           <dt>Measured spread</dt><dd id="gaa-sd">—</dd>
-          <dt>Kolmogorov–Smirnov D</dt><dd id="gaa-ks">—</dd>
-          <dt>5% critical value 1.36/√N</dt><dd id="gaa-crit">—</dd>
+          <dt>Continuity-corrected cumulative distance D</dt><dd id="gaa-ks">—</dd>
+          <dt>Sample size</dt><dd id="gaa-samples">—</dd>
         </dl>
         <p class="calc-result" id="gaa-verdict" aria-live="polite">—</p>
         <p class="muted">
-          A KS test at α = 0.05 rejects a perfectly Gaussian sample one run in twenty, so
-          a single rejection at large <code>h</code> is noise — change the seed and watch.
-          What is <em>not</em> noise is <code>h = 1</code> and <code>h = 2</code>, which
-          are rejected on every seed by a wide margin. That shows when this particular
-          central-limit approximation becomes poor; it says nothing by itself about the
-          paper's score-variable GAA or its independence assumptions.
+          At <code>h = 1</code>, a hint can take only 17 integer values, so many of the
+          4,000 draws tie. The comparison counts ties together and evaluates the Gaussian
+          cumulative probability at the edges of each observed integer bin. The usual
+          5% cutoff for a continuous Kolmogorov–Smirnov test does not apply here.
+          Change the weight or seed to see how the measured gap varies.
         </p>
       </section>
 

@@ -112,20 +112,16 @@ test.describe('the attack, actually run', () => {
 });
 
 test.describe('toy Gaussian illustration', () => {
-  test('is not rejected at the Hamming weight the paper anchors on', async ({ page }) => {
+  test('reports the sample size, cumulative gap and predicted spread at h = 32', async ({ page }) => {
     await gotoLab(page);
-
-    await expect(page.locator('#gaa-verdict')).toContainText('not rejected at h = 32');
-    await expect(page.locator('#gaa-verdict')).toHaveClass(/recoverable/);
-
-    // The verdict must agree with the two numbers printed above it.
+    await expect(page.locator('#gaa-samples')).toHaveText('4,000');
     const ks = Number(await page.locator('#gaa-ks').textContent());
-    const crit = Number(((await page.locator('#gaa-crit').textContent()) ?? '').split(' ')[0]);
-    expect(ks).toBeGreaterThan(0);
-    expect(ks).toBeLessThan(crit);
+    const readout = await page.locator('#gaa-verdict').innerText();
+    expect(readout).toContain('At h = 32');
+    const gap = Number(readout.match(/([\d.]+) percentage points/)?.[1]);
+    expect(Math.abs(gap - 100 * ks)).toBeLessThan(0.011);
+    await expect(page.locator('#gaa-chart')).toHaveAttribute('aria-label', new RegExp(gap.toFixed(2)));
 
-    // And the predicted spread must be sqrt(h * 24) = sqrt(768) = 27.71, with
-    // the measured one landing close to it — predicted from h alone, not fitted.
     const predicted = Number(
       ((await page.locator('#gaa-predicted').textContent()) ?? '').split(' ')[0],
     );
@@ -136,19 +132,13 @@ test.describe('toy Gaussian illustration', () => {
     expect(Math.abs(measured / predicted - 1)).toBeLessThan(0.05);
   });
 
-  test('is rejected at h = 1, where the toy normal approximation fails', async ({ page }) => {
+  test('updates the same descriptive readout and chart label at h = 1', async ({ page }) => {
     await gotoLab(page);
     await page.locator('[data-gaa-h="1"]').click();
     await expect(page.locator('[data-gaa-h="1"]')).toHaveAttribute('aria-pressed', 'true');
-
-    await expect(page.locator('#gaa-verdict')).toContainText('REJECTED at h = 1');
-    await expect(page.locator('#gaa-verdict')).toHaveClass(/not-yet/);
-
-    const ks = Number(await page.locator('#gaa-ks').textContent());
-    const crit = Number(((await page.locator('#gaa-crit').textContent()) ?? '').split(' ')[0]);
-    expect(ks).toBeGreaterThan(crit);
-    // Not marginal: a flat distribution is nothing like a bell.
-    expect(ks).toBeGreaterThan(2 * crit);
+    await expect(page.locator('#gaa-verdict')).toContainText('At h = 1,');
+    await expect(page.locator('#gaa-chart')).toHaveAttribute('aria-label', /Hamming weight 1,/);
+    await expect(page.locator('#gaa-predicted')).toContainText('4.90');
   });
 
   test('the fit tightens as h grows', async ({ page }) => {

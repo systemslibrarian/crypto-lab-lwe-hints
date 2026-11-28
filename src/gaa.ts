@@ -14,11 +14,10 @@
  * the uniform distribution on {−B, …, B}.
  *
  * So: draw raw perfect-hint values, histogram them, and compare against the
- * Gaussian predicted by that separate toy sum. The comparison is a two-sided
- * Kolmogorov–Smirnov statistic with a
- * continuity correction (the sampled distribution is lattice-valued, so comparing
- * it raw against a continuous CDF would charge it for discreteness rather than
- * for non-Gaussianity), reported next to the α = 0.05 critical value.
+ * Gaussian predicted by that separate toy sum. The displayed distance compares
+ * cumulative proportions at integer-bin boundaries, grouping ties together.
+ * It describes the sample; the continuous-null KS critical values do not
+ * calibrate this discrete comparison.
  *
  * The honest result is only that this raw-hint sum looks increasingly Gaussian as
  * h grows. It supplies CLT intuition; it is not evidence that the paper's score
@@ -61,10 +60,6 @@ export interface GaaObservation {
   predictedSd: number;
   /** Two-sided KS statistic against N(0, predictedSd²), continuity-corrected. */
   ks: number;
-  /** Kolmogorov 5% critical value, 1.36/sqrt(N). */
-  ksCritical: number;
-  /** ks > ksCritical: the Gaussian fit is rejected at the 5% level. */
-  rejected: boolean;
   /** Histogram of the drawn values for plotting: bin centres and counts. */
   histogram: { center: number; count: number }[];
   /** The Gaussian density predicted for this toy sum, on the histogram's bins. */
@@ -121,8 +116,7 @@ export function observeGaa(
   //     the whole tie group at once, so the comparison has to be made once per
   //     DISTINCT value, against both the pre-jump and post-jump heights.
   //     Comparing per sample index instead charges the fit for the height of the
-  //     tie group and inflates D by ~0.012 at these sizes — enough on its own to
-  //     "reject" a Gaussian that fits perfectly well.
+  //     tie group and inflates D by ~0.012 at these sizes.
   //  2. DISCRETENESS. The distribution lives on the integers, so its steps are
   //     compared against the continuous CDF at the midpoints x ± 0.5 rather than
   //     at x, which otherwise charges the fit for the lattice spacing.
@@ -143,7 +137,6 @@ export function observeGaa(
     );
     i = j;
   }
-  const ksCritical = 1.36 / Math.sqrt(samples);
 
   // Histogram over ±4 predicted sd, which contains essentially all of the mass.
   const span = 4 * predictedSd;
@@ -174,8 +167,6 @@ export function observeGaa(
     sd,
     predictedSd,
     ks,
-    ksCritical,
-    rejected: ks > ksCritical,
     histogram,
     expected,
   };

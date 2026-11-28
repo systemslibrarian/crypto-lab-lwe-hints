@@ -89,11 +89,10 @@ The page is a guided path from "what is even leaking?" to "why is the cost
    variables `X_i = ⟨A_i,c⟩` and independence across coordinates and update steps.
    A perfect hint against a weight-`h` sparse secret is a sum of `h` independent
    symmetric terms, so this toy sum predicts mean 0 and spread `√(h·24)` from `h`
-   alone. The page samples 4,000 hints, histograms them against *that* Gaussian (not
-   one refitted to the sample), and reports a continuity-corrected Kolmogorov–Smirnov
-   statistic against its 5% critical value. Not rejected at `h = 32, 64, 128, 192`;
-   decisively rejected at `h = 1` and `h = 2`. That tests only the raw-hint toy
-   distribution; it does not validate the paper's score model or estimator.
+   alone. The page draws 4,000 hints and reports the largest cumulative gap from
+   the predicted Gaussian at integer-bin boundaries. Ties count together.
+   The usual 5% continuous-distribution KS cutoff does not apply to this
+   descriptive comparison.
 8. **Where hints come from** + **threat-scenario calculator** — real leakage
    channels (DPA / cache / EM) and neutral proximity-to-budget labels, with
    the leak-rate knob annotated with realistic anchors. Below it, **paste your own
@@ -169,8 +168,8 @@ npm run test:a11y # Playwright: axe WCAG A/AA gate in both themes, plus
 `e2e/demo.spec.ts` asserts the computed outcome and the failure path of each live
 exhibit: the recovery matches the planted secret and explains the LWE samples while a
 control secret does not, the hint accounting adds up and beats `n/2`, the sweep is
-monotone in `h` while the baseline is flat, the toy-sum KS statistic agrees with its
-own verdict and rejects `h = 1`, and the profile parser reports unreadable lines instead
+monotone in `h` while the baseline is flat, the toy-sum cumulative gap agrees with its
+percentage-point readout, and the profile parser reports unreadable lines instead
 of counting them as zero.
 
 ## Related Demos

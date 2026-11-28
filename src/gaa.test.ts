@@ -53,55 +53,25 @@ describe('toy Gaussian illustration for raw perfect-hint sums', () => {
     expect(Math.abs(obs.mean) / obs.predictedSd).toBeLessThan(0.05);
   });
 
-  // A KS test at alpha = 0.05 rejects a PERFECTLY fitting distribution one run
-  // in twenty, by construction. So "this particular seed passed" is not the
-  // claim worth pinning; the rejection RATE across many seeds is. These tests
-  // assert the rate for this toy distribution. It is not a test of the paper's GAA.
-  // Both statistics use the exact same deterministic seeds and observations.
-  // Computing them twice adds no independent evidence and exceeded the runner's
-  // per-case 5s budget. Keep all 40 seeds and 4,000 samples per observation.
-  const observations = new Map<string, ReturnType<typeof observeGaa>[]>();
-  const measure = (h: number, seeds: number) => {
-    const key = `${h}:${seeds}`;
-    if (!observations.has(key)) {
-      observations.set(key, Array.from({ length: seeds }, (_, s) => observeGaa(h, 4000, 1000 + s * 13)));
-    }
-    return observations.get(key)!;
-  };
-
-  const rejectionRate = (h: number, seeds = 40): number =>
-    measure(h, seeds).filter((observation) => observation.rejected).length / seeds;
-
-  const medianKs = (h: number, seeds = 40): number => {
-    const ks = measure(h, seeds).map((observation) => observation.ks);
-    ks.sort((a, b) => a - b);
-    return ks[Math.floor(seeds / 2)];
-  };
-
-  it.each([32, 64, 128, 192])('is not rejected more often than chance at paper weight h=%i', (h) => {
-      // Nominal Type-I rate is 5%; 20% over 40 seeds would be a ~0.2% event if
-      // the fit were genuinely good, so exceeding it means it is not.
-      expect(rejectionRate(h), `h=${h}`).toBeLessThanOrEqual(0.2);
-      expect(medianKs(h), `h=${h}`).toBeLessThan(1.36 / Math.sqrt(4000));
+  it('groups ties and compares both sides at integer-bin edges', () => {
+    // The eight draws are six zeros, a minus one and a plus one. At the
+    // left edge of the zero bin the observed cumulative proportion is 1/8.
+    // The predicted normal CDF there is 0.2701456873 (sd = sqrt(2/3)).
+    const observation = observeGaa(1, 8, 11, 1);
+    expect(observation.ks).toBeCloseTo(0.2701456873 - 1 / 8, 6);
   });
 
-  it('IS rejected at h = 1, on every seed', () => {
-    // h = 1 makes the hint value uniform on {-B..B}: flat, not bell-shaped. This
-    // is this toy normal approximation failing at very low weight.
-    expect(rejectionRate(1)).toBe(1);
-    expect(medianKs(1)).toBeGreaterThan(2 * (1.36 / Math.sqrt(4000)));
-  });
-
-  it('the fit improves as h grows, then flattens at the sampling-noise floor', () => {
+  it('has smaller median sample gaps at h = 2 and h = 8 than at h = 1', () => {
+    const medianKs = (h: number): number => {
+      const gaps = Array.from({ length: 40 }, (_, s) => observeGaa(h, 4000, 1000 + s * 13).ks);
+      gaps.sort((a, b) => a - b);
+      return (gaps[19] + gaps[20]) / 2;
+    };
     const one = medianKs(1);
     const two = medianKs(2);
     const eight = medianKs(8);
-    const sixtyFour = medianKs(64);
     expect(two).toBeLessThan(one);
     expect(eight).toBeLessThan(two);
-    // Past that, the residual is sampling noise, not misfit: h = 64 cannot beat
-    // h = 8 by much because neither is measurably non-Gaussian at N = 4,000.
-    expect(Math.abs(sixtyFour - eight)).toBeLessThan(0.5 * eight);
   });
 
   it('accounts for every sample in the histogram at the paper anchor', () => {

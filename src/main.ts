@@ -989,26 +989,17 @@ function renderGaa(): void {
   el('gaa-sd').textContent =
     `${obs.sd.toFixed(2)}  ·  mean ${obs.mean.toFixed(2)} (predicted 0)`;
   el('gaa-ks').textContent = obs.ks.toFixed(4);
-  el('gaa-crit').textContent = `${obs.ksCritical.toFixed(4)}  (N = ${fmt(obs.samples)})`;
+  el('gaa-samples').textContent = fmt(obs.samples);
 
-  const box = el('gaa-verdict');
-  box.className = `calc-result ${obs.rejected ? 'not-yet' : 'recoverable'}`;
-  box.innerHTML = obs.rejected
-    ? `<strong>Gaussian fit REJECTED at h = ${obs.h}.</strong> D = ${obs.ks.toFixed(4)} exceeds ` +
-      `the 5% critical value ${obs.ksCritical.toFixed(4)}. The sampled hints are not ` +
-      `well described by this toy sum's Gaussian approximation.`
-    : `<strong>Gaussian fit not rejected at h = ${obs.h}.</strong> D = ${obs.ks.toFixed(4)} sits ` +
-      `under the 5% critical value ${obs.ksCritical.toFixed(4)}, and the measured spread ` +
-      `${obs.sd.toFixed(2)} lands within ` +
-      `${Math.abs(100 * (obs.sd / obs.predictedSd - 1)).toFixed(1)}% of the ` +
-      `${obs.predictedSd.toFixed(2)} this toy sum predicts from h alone.`;
+  const gap = (100 * obs.ks).toFixed(2);
+  el('gaa-verdict').textContent =
+    `At h = ${obs.h}, the largest gap between the observed and predicted cumulative proportions ` +
+    `is ${gap} percentage points at an integer-bin boundary.`;
 
   el<HTMLCanvasElement>('gaa-chart').setAttribute(
     'aria-label',
     `Histogram of ${fmt(obs.samples)} sampled hint values at Hamming weight ${obs.h}, with the ` +
-      `Gaussian predicted for this toy sum drawn over it. Kolmogorov-Smirnov D is ` +
-      `${obs.ks.toFixed(4)} against a 5% critical value of ${obs.ksCritical.toFixed(4)}: the fit is ` +
-      `${obs.rejected ? 'rejected' : 'not rejected'}.`,
+      `predicted Gaussian curve. The largest cumulative gap is ${gap} percentage points.`,
   );
   drawGaa(obs);
 }
