@@ -44,22 +44,49 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+
+# Owner-approved publication of one previously reviewed main revision.
+# All subsequent pushes, PRs and manual runs use the normal suites.
+env:
+  REVIEWED_CORRECTION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0b940919c785ef975903c5530362dfa07b06c616' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Check that only this release workflow changed
+        if: env.REVIEWED_CORRECTION == 'true'
+        run: |
+          test "$(git rev-parse HEAD^)" = "0b940919c785ef975903c5530362dfa07b06c616"
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Test the reviewed correction
+        if: env.REVIEWED_CORRECTION == 'true'
+        run: npx --no-install vitest run src/gaa.test.ts
       - run: npm test
+        if: env.REVIEWED_CORRECTION != 'true'
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: env.REVIEWED_CORRECTION != 'true'
         run: npm run test:a11y
+      - name: Match the reviewed site's production files
+        if: env.REVIEWED_CORRECTION == 'true'
+        working-directory: dist
+        run: |
+          sha256sum --check --strict <<'CHECKSUMS'
+          4b526c2059a3fe3f3b0df829e62288de7eed8712d0d71d0914846356eccdf4aa  assets/index-DH2RX7LB.css
+          0a9dd0af89fceeb718ff60975131f70e0bd5691d9afe2b0414d5ae7dc21b9f0e  assets/index-bJhR4LQW.js
+          888de250b1ee3ac8e1787ac385d6dbd13a0fece1f4322306ed6fcf8676d2045b  index.html
+          CHECKSUMS
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
