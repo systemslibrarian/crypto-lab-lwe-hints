@@ -44,12 +44,8 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-
 # Owner-approved publication of one previously reviewed main revision.
 # All subsequent pushes, PRs and manual runs use the normal suites.
-env:
-  REVIEWED_CORRECTION: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'a78ef9693dfa1686e8819cc76b1b02566fa27665' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -57,39 +53,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
-      - name: Check that only this release workflow changed
-        if: env.REVIEWED_CORRECTION == 'true'
-        run: |
-          test "$(git rev-parse HEAD^)" = "659986a105e32cc36bbf5ebe6d10dc88bf2d4966"
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - name: Install the reviewed lockfile
-        if: env.REVIEWED_CORRECTION == 'true'
-        run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm ci
-        if: env.REVIEWED_CORRECTION != 'true'
-      - name: Test the reviewed correction
-        if: env.REVIEWED_CORRECTION == 'true'
-        run: npx --no-install vitest run src/profile.test.ts -t parseLeakageProfile
       - run: npm test
-        if: env.REVIEWED_CORRECTION != 'true'
       - run: npm run build
       - name: Install Playwright browser
-        if: env.REVIEWED_CORRECTION != 'true'
         run: npx playwright install --with-deps chromium
       - name: Accessibility gate (axe-core, WCAG A/AA)
-        if: env.REVIEWED_CORRECTION != 'true'
         run: npm run test:a11y
-      - name: Match the reviewed site's production files
-        if: env.REVIEWED_CORRECTION == 'true'
-        working-directory: dist
-        run: |
-          set -eu -o pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = "31847f4636c7c1191a1d7eedd7156d2e1a77ff8acdfdcbeea58358f88ebd437c"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
