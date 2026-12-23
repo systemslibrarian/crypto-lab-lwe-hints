@@ -18,6 +18,7 @@ import {
 import { recoverSecret, sweepHammingWeights } from './attack';
 import { observeGaa, probeVariance, type GaaObservation } from './gaa';
 import { parseLeakageProfile, profileOutcome } from './profile';
+import { trackExhibitStrip } from './strip';
 
 // ---------------------------------------------------------------------------
 // Theme toggle (Part A) — self-contained, writes localStorage['theme'].
@@ -1247,6 +1248,7 @@ function init(): void {
   renderProfile();
 
   renderAll();
+  trackExhibitStrip();
 }
 
 if (document.readyState === 'loading') {

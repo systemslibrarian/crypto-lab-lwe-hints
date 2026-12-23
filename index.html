@@ -152,15 +152,9 @@
       🌙
     </button>
 
-    <!-- Persistent headline: the emotional center, kept visible while scrolling. -->
-    <div class="sticky-headline" id="sticky-headline" aria-hidden="true">
-      <span class="sh-item"><span class="sh-label">This method</span><span class="sh-num sh-new" id="sh-new">320</span></span>
-      <span class="sh-vs">vs</span>
-      <span class="sh-item"><span class="sh-label">Prior</span><span class="sh-num sh-prior" id="sh-prior">16,384</span></span>
-      <span class="sh-item sh-drop"><span class="sh-label">Drop</span><span class="sh-num" id="sh-ratio">51.2×</span></span>
-    </div>
-
-    <main>
+    <!-- The content column: <main> and the three blocks after it share its left and right edges. -->
+    <div class="page-column">
+    <main id="app">
       <header class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">LWE Hints</h1>
@@ -172,6 +166,29 @@
           <p class="cl-hero-why-text">Recovery cost scales with a secret's Hamming weight, not its dimension. Sparse-secret FHE deployments with any leakage path are far more exposed than an O(n) threshold suggests — raising h and masking leakage becomes part of the threat model.</p>
         </aside>
       </header>
+
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#tldr"><span class="exhibit-strip-num" aria-hidden="true">01</span> TL;DR</a></li>
+          <li><a class="exhibit-strip-item" href="#readout-card"><span class="exhibit-strip-num" aria-hidden="true">02</span> Live readout</a></li>
+          <li><a class="exhibit-strip-item" href="#chart-card"><span class="exhibit-strip-num" aria-hidden="true">03</span> Interactive chart</a></li>
+          <li><a class="exhibit-strip-item" href="#mechanism"><span class="exhibit-strip-num" aria-hidden="true">04</span> How it works</a></li>
+          <li><a class="exhibit-strip-item" href="#whylog"><span class="exhibit-strip-num" aria-hidden="true">05</span> Finding positions</a></li>
+          <li><a class="exhibit-strip-item" href="#attack"><span class="exhibit-strip-num" aria-hidden="true">06</span> Run it: recover a real secret</a></li>
+          <li><a class="exhibit-strip-item" href="#gaa"><span class="exhibit-strip-num" aria-hidden="true">07</span> Gaussian intuition</a></li>
+          <li><a class="exhibit-strip-item" href="#origins"><span class="exhibit-strip-num" aria-hidden="true">08</span> Where hints come from</a></li>
+          <li><a class="exhibit-strip-item" href="#calculator"><span class="exhibit-strip-num" aria-hidden="true">09</span> Threat-scenario calculator</a></li>
+          <li><a class="exhibit-strip-item" href="#selfcheck"><span class="exhibit-strip-num" aria-hidden="true">10</span> Self-check and sources</a></li>
+        </ol>
+      </nav>
+
+      <!-- Persistent headline: the emotional center, kept visible while scrolling. -->
+      <div class="sticky-headline" id="sticky-headline" aria-hidden="true">
+        <span class="sh-item"><span class="sh-label">This method</span><span class="sh-num sh-new" id="sh-new">320</span></span>
+        <span class="sh-vs">vs</span>
+        <span class="sh-item"><span class="sh-label">Prior</span><span class="sh-num sh-prior" id="sh-prior">16,384</span></span>
+        <span class="sh-item sh-drop"><span class="sh-label">Drop</span><span class="sh-num" id="sh-ratio">51.2×</span></span>
+      </div>
 
       <!-- 1. TL;DR -->
       <section class="card tldr" id="tldr">
@@ -866,8 +883,8 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>ML-KEM comparison standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The defining ML-KEM construction standard for the separately named application context.</li>
       <li><strong>ML-DSA comparison standard.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. The defining ML-DSA construction standard for the separately named application context.</li>
     </ul>
@@ -875,16 +892,25 @@
 
 <!-- END GENERATED FURTHER READING -->
 
-<footer class="scripture-footer">
-      <p class="footer-related">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-lll-break/" target="_blank" rel="noopener">crypto-lab-lll-break</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-syndrome-drain/" target="_blank" rel="noopener">crypto-lab-syndrome-drain</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/" target="_blank" rel="noopener">crypto-lab-lattice-fault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-frodo-vault/" target="_blank" rel="noopener">crypto-lab-frodo-vault</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-scloud-vault/" target="_blank" rel="noopener">crypto-lab-scloud-vault</a>
-      </p>
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lll-break/">LLL Break</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-syndrome-drain/">Syndrome Drain</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-lattice-fault/">Lattice Fault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frodo-vault/">Frodo Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-scloud-vault/">Scloud+ Vault</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+    <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

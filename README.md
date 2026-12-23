@@ -93,8 +93,8 @@ The page is a guided path from "what is even leaking?" to "why is the cost
    the predicted Gaussian at integer-bin boundaries. Ties count together.
    The usual 5% continuous-distribution KS cutoff does not apply to this
    descriptive comparison.
-8. **Where hints come from** + **threat-scenario calculator** — real leakage
-   channels (DPA / cache / EM) and neutral proximity-to-budget labels, with
+8. **Where hints come from** — real leakage channels (DPA / cache / EM).
+9. **Threat-scenario calculator** — neutral proximity-to-budget labels, with
    three hypothetical rates for the arithmetic examples. Below it, **paste your own
    leakage profile**: one number per period, newline- or comma-separated, with
    `label:` prefixes and `#` comments, and the page finds the period at which the
@@ -102,9 +102,9 @@ The page is a guided path from "what is even leaking?" to "why is the cost
    against their line number rather than silently counted as zero, and moving the
    `h` slider moves the line your profile has to cross. The three scenarios are now
    starting points that fill the box, not the only options.
-9. **Self-check, misconceptions, parameters & sources, known gaps** — honesty
-   framing, including exactly where the toy-parameter recovery stops and the
-   paper's method begins.
+10. **Self-check, misconceptions, parameters & sources, known gaps** — honesty
+    framing, including exactly where the toy-parameter recovery stops and the
+    paper's method begins.
 
 ## When to Use It
 
@@ -172,14 +172,6 @@ monotone in `h` while the baseline is flat, the toy-sum cumulative gap agrees wi
 percentage-point readout, and the profile parser reports unreadable lines instead
 of counting them as zero.
 
-## Related Demos
-
-- [crypto-lab-lll-break](https://systemslibrarian.github.io/crypto-lab-lll-break/) — LLL/BKZ lattice reduction on toy LWE, the attack this estimator stops short of.
-- [crypto-lab-syndrome-drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/) — sibling single-result estimator in the same house style.
-- [crypto-lab-lattice-fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/) — physical side channels that produce the kind of leakage modeled here.
-- [crypto-lab-frodo-vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/) — plain-LWE KEM that grounds the LWE intuition.
-- [crypto-lab-scloud-vault](https://systemslibrarian.github.io/crypto-lab-scloud-vault/) — an LWE KEM that also uses ternary secrets.
-
 ## About the Suite
 
 This is one of the **crypto-lab** demos — small, auditable, single-result
@@ -187,15 +179,11 @@ educational tools in a shared house style (Vite + TypeScript, a pure
 deterministic `src/model.ts`, pinned tests, progressive-disclosure UI, dark
 default, honesty badges).
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
 - **ML-KEM comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The defining ML-KEM construction standard for the separately named application context.
 - **ML-DSA comparison standard.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). The defining ML-DSA construction standard for the separately named application context.
@@ -203,3 +191,21 @@ default, honesty badges).
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [LLL Break](https://systemslibrarian.github.io/crypto-lab-lll-break/)
+- [Syndrome Drain](https://systemslibrarian.github.io/crypto-lab-syndrome-drain/)
+- [Lattice Fault](https://systemslibrarian.github.io/crypto-lab-lattice-fault/)
+- [Frodo Vault](https://systemslibrarian.github.io/crypto-lab-frodo-vault/)
+- [Scloud+ Vault](https://systemslibrarian.github.io/crypto-lab-scloud-vault/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
