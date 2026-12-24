@@ -1,6 +1,6 @@
 {
-  "checkedUtc": "2026-12-21T14:45:24.135591+00:00",
-  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "checkedUtc": "2026-12-24",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged. The five records for the research and attack papers added on 24 December 2026 were checked against OpenAlex, as each record's metadataSource says.",
   "records": [
     {
       "catalogId": "CL11489",
@@ -33,6 +33,102 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/204/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.204",
       "note": null
+    },
+    {
+      "doi": "10.1145/1568318.1568324",
+      "url": "https://doi.org/10.1145/1568318.1568324",
+      "title": "On lattices, learning with errors, random linear codes, and cryptography",
+      "authors": [
+        "Oded Regev"
+      ],
+      "year": 2009,
+      "venue": "Journal of the ACM",
+      "pages": "1–40",
+      "date": "2009-09-01",
+      "publisher": "Association for Computing Machinery",
+      "catalogId": "ARX-2401.03703v1",
+      "citation": "Oded Regev. On lattices, learning with errors, random linear codes, and cryptography. Journal of the ACM 56(6), 2009, pp. 1–40.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1568318.1568324"
+    },
+    {
+      "doi": "10.1109/sp63933.2026.00239",
+      "url": "https://doi.org/10.1109/sp63933.2026.00239",
+      "title": "From Perfect to Approximate Hints: Efficient LWE Secret Recovery Leveraging Low Hamming Weight",
+      "authors": [
+        "Minki Hhan",
+        "Ga Hee Hong",
+        "Jiseung Kim",
+        "Changmin Lee",
+        "Jeonghwan Lee"
+      ],
+      "year": 2026,
+      "venue": "2026 IEEE Symposium on Security and Privacy (SP)",
+      "pages": "2539–2553",
+      "date": "2026-05-18",
+      "publisher": "IEEE Computer Society",
+      "catalogId": "CL5591",
+      "citation": "Minki Hhan, Ga Hee Hong, Jiseung Kim, Changmin Lee, and JeongHwan Lee. From Perfect to Approximate Hints: Efficient LWE Secret Recovery Leveraging Low Hamming Weight. 2026 IEEE Symposium on Security and Privacy (SP), 2026, pp. 2539–2553.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp63933.2026.00239"
+    },
+    {
+      "doi": "10.1007/978-3-030-56880-1_12",
+      "url": "https://doi.org/10.1007/978-3-030-56880-1_12",
+      "title": "LWE with Side Information: Attacks and Concrete Security Estimation",
+      "authors": [
+        "Dana Dachman-Soled",
+        "Léo Ducas",
+        "Huijing Gong",
+        "Mélissa Rossi"
+      ],
+      "year": 2020,
+      "venue": "Advances in Cryptology – CRYPTO 2020, Lecture Notes in Computer Science 12171, Springer",
+      "pages": "329–358",
+      "date": "2020-08-10",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "CL190",
+      "citation": "Dana Dachman-Soled, Léo Ducas, Huijing Gong, and Mélissa Rossi. LWE with Side Information: Attacks and Concrete Security Estimation. Advances in Cryptology – CRYPTO 2020, Springer, 2020, pp. 329–358.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-56880-1_12"
+    },
+    {
+      "doi": "10.1007/978-981-99-8730-6_4",
+      "url": "https://doi.org/10.1007/978-981-99-8730-6_4",
+      "title": "Too Many Hints – When LLL Breaks LWE",
+      "authors": [
+        "Alexander May",
+        "Julian Nowakowski"
+      ],
+      "year": 2023,
+      "venue": "Advances in Cryptology – ASIACRYPT 2023, Lecture Notes in Computer Science, Springer",
+      "pages": "106–137",
+      "date": "2023-12-18",
+      "publisher": "Springer Science+Business Media",
+      "catalogId": "EP2023-0777",
+      "citation": "Alexander May and Julian Nowakowski. Too Many Hints – When LLL Breaks LWE. Advances in Cryptology – ASIACRYPT 2023, Springer, 2023, pp. 106–137.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-981-99-8730-6_4"
+    },
+    {
+      "doi": "10.23919/date54114.2022.9774724",
+      "url": "https://doi.org/10.23919/date54114.2022.9774724",
+      "title": "RevEAL: Single-Trace Side-Channel Leakage of the SEAL Homomorphic Encryption Library",
+      "authors": [
+        "Furkan Aydın",
+        "Emre Karabulut",
+        "Seetal Potluri",
+        "Erdem Alkım",
+        "Aydın Aysu"
+      ],
+      "year": 2022,
+      "venue": "2022 Design, Automation & Test in Europe Conference & Exhibition (DATE)",
+      "pages": "1527–1532",
+      "date": "2022-03-14",
+      "catalogId": "CL3065",
+      "citation": "Furkan Aydin, Emre Karabulut, Seetal Potluri, Erdem Alkim, and Aydin Aysu. RevEAL: Single-Trace Side-Channel Leakage of the SEAL Homomorphic Encryption Library. 2022 Design, Automation & Test in Europe Conference & Exhibition (DATE), 2022, pp. 1527–1532.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.23919/date54114.2022.9774724"
     }
   ]
 }

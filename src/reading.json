@@ -1,5 +1,45 @@
 [
   {
+    "label": "Original LWE paper",
+    "citation": "Oded Regev. On lattices, learning with errors, random linear codes, and cryptography. Journal of the ACM 56(6), 2009, pp. 1–40.",
+    "doi": "10.1145/1568318.1568324",
+    "catalogId": "ARX-2401.03703v1",
+    "checkedUtc": "2026-12-24",
+    "note": "Defines the learning-with-errors problem that this lab's What is LWE? primer writes as A·s + e = b, gives a quantum reduction to it from worst-case lattice problems (GapSVP, SIVP), and builds a public-key cryptosystem on it."
+  },
+  {
+    "label": "The hint-count result this lab models",
+    "citation": "Minki Hhan, Ga Hee Hong, Jiseung Kim, Changmin Lee, and JeongHwan Lee. From Perfect to Approximate Hints: Efficient LWE Secret Recovery Leveraging Low Hamming Weight. 2026 IEEE Symposium on Security and Privacy (SP), 2026, pp. 2539–2553.",
+    "doi": "10.1109/sp63933.2026.00239",
+    "catalogId": "CL5591",
+    "checkedUtc": "2026-12-24",
+    "note": "The published version of ePrint 2026/1081, the paper this lab models: for a sparse ternary secret of Hamming weight h it shows empirically, under the Gaussian Approximation Assumption, that O(h·log₂h) perfect or approximate hints recover the LWE secret, against the roughly n/2 perfect or modular hints needed before; at (n, h) = (2¹⁵, 32) that is 320 hints instead of 16,384."
+  },
+  {
+    "label": "LWE with side information: the hint framework",
+    "citation": "Dana Dachman-Soled, Léo Ducas, Huijing Gong, and Mélissa Rossi. LWE with Side Information: Attacks and Concrete Security Estimation. Advances in Cryptology – CRYPTO 2020, Springer, 2020, pp. 329–358.",
+    "doi": "10.1007/978-3-030-56880-1_12",
+    "catalogId": "CL190",
+    "checkedUtc": "2026-12-24",
+    "note": "The LWE-with-side-information framework that ePrint 2026/1081 revisits: side-channel leakage enters an LWE attack as hints on the secret, among them the perfect and approximate hints this lab counts, and the security that remains is estimated concretely."
+  },
+  {
+    "label": "Too many hints: the prior n/2 baseline",
+    "citation": "Alexander May and Julian Nowakowski. Too Many Hints – When LLL Breaks LWE. Advances in Cryptology – ASIACRYPT 2023, Springer, 2023, pp. 106–137.",
+    "doi": "10.1007/978-981-99-8730-6_4",
+    "catalogId": "EP2023-0777",
+    "checkedUtc": "2026-12-24",
+    "note": "Shows when enough perfect or modular hints let LLL reduction break LWE; its threshold of roughly n/2 hints is the prior O(n) baseline that this lab's readout and chart draw as n/2."
+  },
+  {
+    "label": "Power side channel on an FHE library",
+    "citation": "Furkan Aydin, Emre Karabulut, Seetal Potluri, Erdem Alkim, and Aydin Aysu. RevEAL: Single-Trace Side-Channel Leakage of the SEAL Homomorphic Encryption Library. 2022 Design, Automation & Test in Europe Conference & Exhibition (DATE), 2022, pp. 1527–1532.",
+    "doi": "10.23919/date54114.2022.9774724",
+    "catalogId": "CL3065",
+    "checkedUtc": "2026-12-24",
+    "note": "A single power trace of Microsoft SEAL's Gaussian sampling during BFV encryption (v3.2 on a RISC-V FPGA) leaks the sampled coefficients' signs and values, and with BKZ for the rest the encrypted plaintext's security level falls from 128 bits to 4.4 bits: a measured case of the power-analysis channel in this lab's Where hints come from."
+  },
+  {
     "label": "ML-KEM comparison standard",
     "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024.",
     "doi": "10.6028/NIST.FIPS.203",
