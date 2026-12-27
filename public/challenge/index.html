@@ -28,7 +28,6 @@
   <h1>The LWE Hints Challenge</h1>
   <p class="lede"><strong>One hidden key. One random hint per call. Recover every coordinate.</strong> This page runs Hhan et al.’s <code>NONZEROENTRYGUESS</code> at synthetic toy parameters and ships the local Python version.</p>
   <p class="muted">Each hint is <code>(v,l)</code>, where <code>l = ⟨v,s⟩ + e</code> over the <strong>integers</strong>, not modulo q. The secret has exactly h entries in {−1,+1}; all others are zero. Errors are rounded Gaussian samples with σ=3.19. Recovery is probabilistic: failures are shown, never silently rerolled.</p>
-
   <div class="controls">
     <label>Dimension n<select id="n"><option>64</option><option selected>128</option><option>256</option></select></label>
     <label>Hamming weight h<select id="h"><option>2</option><option selected>4</option><option>8</option></select></label>
@@ -36,7 +35,6 @@
     <label>Seed<input id="seed" type="number" min="1" step="1" value="7"></label>
   </div>
   <div class="buttons"><button id="run">Run reference solver</button><button id="reroll">New random seed</button><button id="measure">Measure 40 fresh seeds</button></div>
-
   <dl class="readout">
     <dt>1 · Instance</dt><dd id="instance">—</dd>
     <dt>2 · Hint accounting</dt><dd id="budget">—</dd>
@@ -45,14 +43,13 @@
     <dt>5 · Fresh-seed success rate</dt><dd id="success">Not measured yet.</dd>
   </dl>
   <p class="verdict" id="verdict" role="status">—</p>
-
+  <p class="caption" id="default-benchmark"><strong>Default measurement:</strong> at n=128, h=4, m=2h·log₂h=16, the reference succeeds on roughly 18% of seeds (40-seed run: 7/40); the default seed 7 is one of the successes.</p>
   <h2>Watch correlation and peeling</h2>
   <p class="muted">For each remaining coordinate, compute <code>Xⱼ = ⟨Aⱼ,c⟩</code>. Select the largest |Xⱼ|, recover its sign, subtract <code>sⱼ·Aⱼ</code> from c, remove that column, and repeat. Bars show |Xⱼ| divided by <code>m·q²/12</code>. Gold marks planted nonzeros only during the post-run audit.</p>
   <div class="rounds" id="rounds" role="group" aria-label="Algorithm 3 round"></div>
   <ol class="leaders" id="leaders" aria-label="Top absolute correlation scores"></ol>
   <p class="caption" id="caption">—</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Algorithm 3 round trace"><table><thead><tr><th>Round</th><th>Index</th><th>Sign</th><th>Score</th><th>Runner-up</th><th>Audit</th></tr></thead><tbody id="trace"></tbody></table></div>
-
   <h2 id="python">Your Python workbench</h2>
   <div class="workbench">
     <div><p class="muted">Download the files into one folder. Replace <code>recover()</code> in <code>student.py</code>, then run <code>python3 student.py</code>. The reference implements the algorithm above. Python 3.10+; no third-party packages.</p>
@@ -84,13 +81,13 @@ function execute(n,h,seed,m){if(!Number.isInteger(m)||m<1||m>256)throw Error('m 
 let current=null,selectedRound=0;
 function drawRound(){if(!current)return;const r=current.rounds[selectedRound],scale=current.m*Q*Q/12,max=Math.max(...r.leaders.map(x=>Math.abs(x.score)/scale),.001);$('leaders').replaceChildren();const support=new Set(current.plantedSupport),correct=new Set(current.correctIndices);for(const entry of r.leaders){const li=document.createElement('li');li.className='leader';const label=document.createElement('span');label.textContent='j = '+entry.index;const track=document.createElement('span');track.className='track';const fill=document.createElement('span');const value=Math.abs(entry.score)/scale;fill.className='fill'+(support.has(entry.index)?' planted':'')+(entry.index===r.index&&!correct.has(entry.index)?' wrong':'');fill.style.width=(value/max*100)+'%';track.append(fill);const out=document.createElement('output');out.textContent=value.toFixed(3);li.append(label,track,out);$('leaders').append(li)}const audit=correct.has(r.index)?'correct coordinate and sign':'incorrect at post-run audit';$('caption').textContent=`Round ${r.step}: selected j=${r.index}, sign=${signed(r.sign)}, normalized score=${(r.score/scale).toFixed(3)}, runner-up=${(r.runnerUpAbs/scale).toFixed(3)} · ${audit}.`}
 function buildRounds(){const box=$('rounds');box.replaceChildren();current.rounds.forEach((r,i)=>{const b=document.createElement('button');b.textContent=`Round ${r.step} · j=${r.index}`;b.className=i===selectedRound?'active':'';b.setAttribute('aria-pressed',String(i===selectedRound));b.addEventListener('click',()=>{selectedRound=i;buildRounds();drawRound()});box.append(b)})}
-function render(run){current=run;selectedRound=0;$('instance').textContent=`n=${run.n}, h=${run.h}, q=${Q}, σ=${SIGMA}, seed ${run.seed} · 12 independent modular-LWE verification samples`;$('budget').textContent=`${run.m} integer approximate hints · fitted floor(2h·log₂h)=${Math.floor(2*run.h*Math.log2(run.h))} · prior n/2=${run.n/2}`;$('match').textContent=run.exact?`exact — all ${run.n} coordinates, including all ${run.h} signs`:`MISMATCH — ${run.correctCoordinates}/${run.n} coordinates correct; ${run.correctIndices.length}/${run.h} selected nonzeros correct`;$('residual').textContent=`max |b−A·ŝ|=${fmt(run.maxResidual)} · `+(run.maxResidual<=ERROR_BOUND?`≤2; candidate explains every verification sample`:`>2; candidate is rejected`);const v=$('verdict');v.className='verdict'+(run.exact?'':' fail');v.textContent=run.exact?`SECRET RECOVERED. Algorithm 3 used ${run.m} approximate hints to recover this synthetic ${run.n}-coordinate key exactly. One successful seed is not a universal guarantee.`:'RECOVERY FAILED. This seed and hint budget did not recover the key. The failed trace is retained; try more hints or a fresh seed.';$('trace').replaceChildren();const scale=run.m*Q*Q/12;for(const r of run.rounds){const tr=document.createElement('tr'),correct=run.correctIndices.includes(r.index);for(const text of [r.step,r.index,signed(r.sign),(r.score/scale).toFixed(3),(r.runnerUpAbs/scale).toFixed(3)]){const td=document.createElement('td');td.textContent=text;tr.append(td)}const td=document.createElement('td');td.textContent=correct?'correct':'incorrect';td.className=correct?'ok':'bad';tr.append(td);$('trace').append(tr)}buildRounds();drawRound()}
+function render(run){current=run;selectedRound=0;$('instance').textContent=`n=${run.n}, h=${run.h}, q=${Q}, σ=${SIGMA}, seed ${run.seed} · 12 independent modular-LWE verification samples`;$('budget').textContent=`${run.m} integer approximate hints · paper's setting ⌊2h·log₂h⌉ (m = C·h·log₂h, C=2) = ${Math.round(2*run.h*Math.log2(run.h))} · prior n/2=${run.n/2}`;$('match').textContent=run.exact?`exact — all ${run.n} coordinates, including all ${run.h} signs`:`MISMATCH — ${run.correctCoordinates}/${run.n} coordinates correct; ${run.correctIndices.length}/${run.h} selected nonzeros correct`;$('residual').textContent=`max |b−A·ŝ|=${fmt(run.maxResidual)} · `+(run.maxResidual<=ERROR_BOUND?`≤2; candidate explains every verification sample`:`>2; candidate is rejected`);const v=$('verdict');v.className='verdict'+(run.exact?'':' fail');v.textContent=run.exact?`SECRET RECOVERED. Algorithm 3 used ${run.m} approximate hints to recover this synthetic ${run.n}-coordinate key exactly. One successful seed is not a universal guarantee.`:'RECOVERY FAILED. This seed and hint budget did not recover the key. The failed trace is retained; try more hints or a fresh seed.';$('trace').replaceChildren();const scale=run.m*Q*Q/12;for(const r of run.rounds){const tr=document.createElement('tr'),correct=run.correctIndices.includes(r.index);for(const text of [r.step,r.index,signed(r.sign),(r.score/scale).toFixed(3),(r.runnerUpAbs/scale).toFixed(3)]){const td=document.createElement('td');td.textContent=text;tr.append(td)}const td=document.createElement('td');td.textContent=correct?'correct':'incorrect';td.className=correct?'ok':'bad';tr.append(td);$('trace').append(tr)}buildRounds();drawRound()}
 function inputs(){return{n:Number($('n').value),h:Number($('h').value),m:Math.floor(Number($('m').value)),seed:Math.floor(Number($('seed').value))}}
 function run(){try{const p=inputs();$('success').textContent='Not measured yet.';render(execute(p.n,p.h,p.seed,p.m))}catch(e){$('verdict').className='verdict fail';$('verdict').textContent=e.message}}
 $('run').addEventListener('click',run);for(const id of ['n','h','m','seed'])$(id).addEventListener('change',run);$('reroll').addEventListener('click',()=>{const b=new Uint32Array(1);crypto.getRandomValues(b);$('seed').value=String(b[0]%2000000000+1);run()});
 $('measure').addEventListener('click',async()=>{const b=$('measure');b.disabled=true;b.textContent='Measuring 40 seeds…';await new Promise(requestAnimationFrame);try{const p=inputs();let successes=0,correct=0;for(let i=0;i<40;i++){const r=execute(p.n,p.h,p.seed+i*7919,p.m);if(r.exact)successes++;correct+=r.correctCoordinates}$('success').textContent=`${successes}/40 exact recoveries (${(successes*2.5).toFixed(1)}%) at m=${p.m} · mean ${(correct/40).toFixed(1)}/${p.n} coordinates correct · seeds advance by 7,919 from ${p.seed}`}catch(e){$('success').textContent=e.message}finally{b.disabled=false;b.textContent='Measure 40 fresh seeds'}});
 const ZIP_PARTS=[
-"UEsDBBQAAAAIAJYlnF1XZjuwNQQAAHkHAAAdAAAAbHdlLWhpbnRzLWNoYWxsZW5nZS9SRUFETUUubWR9VV1PHDcUfZ9fcSUesoTZ",
+"UEsDBBQAAAAIAPwtnF1XZjuwNQQAAHkHAAAdAAAAbHdlLWhpbnRzLWNoYWxsZW5nZS9SRUFETUUubWR9VV1PHDcUfZ9fcSUesoTZ",
 "EQsobUk2EkKIVIpIBIna9IXxeu7umHjsiT+WbJr+9x7bAzSV2nlZxnM/fM8597BHb3+7oDfKBE/nvdCazYar6pql3bIjQb3qOjbk",
 "R+E8zwM7I9yOPEvHgdbODiQ8rfmexDg6+1UNIjCSUj18GK33aqW5qT70TNYJqZmQGZ3xZE2JpBGdJHqfVhXh2dakaUlarJr0ebZP",
 "5dnLx6+2tX9NB4Ry6YYBdRHEG3a+yl2mu7W+pR5XSBOFnlrT1sRfhQx6R23fkrHmGztLbIJT7GsSpqOt0JE9Clbtn/NFTYc1HSz+",
@@ -105,7 +102,7 @@ const ZIP_PARTS=[
 "WvmgZFOd0VooDRlCzKXw0/tL6mw2DY8Tk9zOweagQmzHfV6ALLIESFGdL+a8Tks2EbKK3SYBtNYQ3Ozoef9c283RrN9PW5Xa9Rxd",
 "vgslGywuPAp42DNfPVri2eN/BBggnXkfsbX4s87XAxhROAHr5myAhd3kFU3xcW0BD3YxOmjUYBe9F05hHmlNgASKWkadSnST6zf0",
 "ayg3DCwkZtlUvXAGqQ9NsQEizHExu6Y7jJmFxG6rJD8ih9pj1s9tqYpNLSO+v766rGDu0Md9D3izU6BCg53Q0xUm4ncGCQmgpBDQ",
-"zk6ka+ah9K6p/gZQSwMEFAAAAAgA9CWcXT36LPk7CAAA/BYAACAAAABsd2UtaGludHMtY2hhbGxlbmdlL2x3ZV9oaW50cy5web1Y",
+"zk6ka+ah9K6p/gZQSwMEFAAAAAgA/C2cXT36LPk7CAAA/BYAACAAAABsd2UtaGludHMtY2hhbGxlbmdlL2x3ZV9oaW50cy5web1Y",
 "+2/byBH+XX/FVMUV5JlSLDl2YjUy+rjkrkAaFHbQAhUUYUWuxE0okuKSstzU/3u/2eXbrytQVDAscXd2ZvabN4fD4cfEFxElmfAj",
 "SZskozyU9PEf7+kXFeea/hyKKJLxVo4Hg08JNlUWjFKR5XeUCv+b2Eo9ps84EqogkDFp6WcyJxEHdJCZ2ihf5CrButilkdQkMklp",
 "pg4il4Mkju5ofUd+Eh9kzGQzFqAJf4KC5DaOEhGINRTLpfBDFW8pFFkstfYoTiCF/FCKfJRmSbIZZHKX5JK55VLnY7rJC2iEO+gw",
@@ -134,45 +131,47 @@ const ZIP_PARTS=[
 "yer+S6XOU81lD75Hy3ut+fPZsU3WrcK1llUZFmtdalQnijXC3EivOnrXfVCUv3e4Do3/DWdt9593crTXpUdUZ4j1VdtNZ6WB+aQ1",
 "MORXoNWMvQ5b1+0xbjLncNbPpT1Srn8VHCDmmlGj02dr0uxqzXUApNPu7m/pWh6kiEybgCAUG+DYykCkE2Sog9LgTKIIUIpxHQjM",
 "vtl3nJl5gdQRmEYC1ghWukj5JSWELpTtpj3r+DIudpLf0jgdPNj6NkaWT0Bevn8FbwVIfQP8okPKn6eEteKtlmS6pmPf4u0hgT8t",
-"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"
+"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",
+"AA=="
 ];
 $('download').addEventListener('click',()=>{const raw=atob(ZIP_PARTS.join('')),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download='lwe-hints-challenge.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 run();
