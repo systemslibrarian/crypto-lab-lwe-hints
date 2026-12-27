@@ -58,7 +58,7 @@ def main() -> None:
 
     scale = args.m * lab.q * lab.q / 12
     print(f"Algorithm 3: n={args.n}, h={args.h}, m={args.m}, seed={args.seed}, sigma={args.sigma}")
-    print(f"Paper-scale fit floor(2*h*log2(h)) = {math.floor(2 * args.h * math.log2(args.h))}; prior n/2 = {args.n // 2}")
+    print(f"paper's setting ⌊2h·log₂h⌉ (m = C·h·log₂h, C=2) = {round(2 * args.h * math.log2(args.h))}; prior n/2 = {args.n // 2}")
     for row in trace:
         normalized = row["score"] / scale
         print(

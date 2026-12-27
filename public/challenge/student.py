@@ -18,7 +18,7 @@ def recover(hints: Sequence[Hint], n: int, h: int) -> List[int]:
 
 def main() -> None:
     lab = HintLab(n=128, h=4, seed=7, sigma=3.19)
-    hints = [lab.hint() for _ in range(16)]  # Can you recover with fewer?
+    hints = [lab.hint() for _ in range(16)]  # The reference succeeds on ~18% of seeds at 16 hints. Can you beat its success rate at this budget, or match it with fewer?
     candidate = recover(hints, lab.n, lab.h)
     result = lab.submit(candidate)
     print(result)
