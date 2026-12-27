@@ -822,3 +822,42 @@ td { font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) {
   #further-reading { padding: 1rem 0.9rem 0.85rem; }
 }
+
+/* ---- Approximate-hint challenge (Algorithm 3) ---- */
+#challenge h3 { margin-top: 1.5rem; }
+/* WCAG 1.4.11: the control boundary must reach 3:1 against the card. */
+#challenge .scenario-btn { border-color: var(--control-border); }
+#challenge .scenario-btn:hover,
+#challenge .scenario-btn.active { border-color: var(--accent); }
+.ch-benchmark { font-size: 0.9rem; }
+.ch-leaders { list-style: none; padding: 0; margin: 0.75rem 0; }
+.ch-leader {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 4rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.7rem;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.8rem;
+}
+.ch-track { display: block; height: 0.95rem; background: var(--bg-elev-2); border-radius: 2px; }
+.ch-fill { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.ch-fill.planted { background: var(--accent-anchor); }
+.ch-fill.wrong { background: var(--danger); }
+.ch-leader output { text-align: right; font-variant-numeric: tabular-nums; }
+.ch-workbench {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.ch-workbench a.scenario-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text);
+}
+@media (max-width: 700px) {
+  .ch-workbench { grid-template-columns: 1fr; }
+  .ch-leader { grid-template-columns: 3.8rem 1fr 3.4rem; font-size: 0.72rem; }
+}

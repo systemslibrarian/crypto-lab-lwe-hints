@@ -38,13 +38,27 @@ weight-`h` secret leaves residuals near `q/2`). At `n = 512, h = 8` it finishes 
 roughly 60 hints against a prior threshold of 256, and a built-in sweep shows the
 cost climbing with `h` while `n/2` does not move at all.
 
-**This is not a re-run of the paper.** That method handles *approximate* hints, leans
-on the GAA, and finishes with lattice reduction; its hint count is a different number
+**That exhibit is not the paper's method.** The paper handles *approximate* hints by
+correlation and peeling, analysed under the GAA; its hint count is a different number
 and neither validates the other. The parameters here are toys — `n` in the hundreds
 and a 12-bit modulus, labelled as such on the page. What the exhibit demonstrates on
 a real instance is the structure both share: locating *which* coordinates are nonzero
 is the expensive part, it costs on the order of `h·log₂(n/h)`, and the total therefore
 scales with `h` and the log of the dimension rather than with `n`.
+
+**The paper's own Algorithm 3 runs too — as a challenge.**
+[`src/challenge.ts`](src/challenge.ts) implements Hhan et al.'s `NONZEROENTRYGUESS`
+on *approximate* hints `l = ⟨v, s⟩ + e` over the integers (σ = 3.19, q = 4093,
+n ≤ 256): correlate every column with the residual, take the largest `|score|`, fix
+its sign, peel the column off, repeat `h` times. Each run is checked against 12
+held-back mod-q LWE samples and audited round by round, and a 40-seed button measures
+the success rate instead of showing one lucky run — at the default `n = 128, h = 4`
+and the paper's setting `m = 2h·log₂h = 16` it recovers about 18% of seeds. The
+section ships the same harness in Python
+([`public/challenge/`](public/challenge/)): replace `recover()` in `student.py` and
+try to beat the reference. The same seed gives the same instance in the browser and
+in Python. The local harness contains the planted secret, so it is a teaching aid,
+not a judge.
 
 > ✅ **Verification.** The paper (`2026-1081.pdf`) is committed, and `C = 2`
 > reproduces **every row of Table 1** — all four Hamming weights
@@ -133,7 +147,7 @@ baseline, with every figure computed by the auditable `src/model.ts`.
 - **Low Hamming weight is a double edge** — choosing very small `h` for FHE efficiency is exactly what makes the secret cheap to recover once hints leak; the `O(h·log₂h)` budget shrinks as `h` shrinks.
 - **Approximate vs perfect hints differ** — hints carrying error are weaker per-hint than perfect hints, so a deployment can reach "enough" leakage faster or slower than a naive count implies.
 - **The result rests on the GAA** — the `O(h·log₂h)` law is empirical under the Gaussian Approximation Assumption; outside the regimes the paper validates, the estimate may not hold.
-- **Hint budget met ≠ key recovered** — crossing the estimator's threshold is necessary, not sufficient; recovery at the paper's parameters still requires lattice reduction, which this tool deliberately does not do. The toy-parameter exhibit is the one place a recovery is completed, and it gets there with perfect hints and linear algebra rather than by meeting the estimator's budget.
+- **Hint budget met ≠ key recovered** — crossing the estimator's threshold is necessary, not sufficient; meeting the hint budget makes recovery likely under the GAA, not certain. The challenge exhibit shows this directly: at the paper's setting `m = 2h·log₂h`, Algorithm 3 fails on most toy seeds and succeeds more often as `m` grows.
 - **Old margins over-estimate safety** — assuming the prior `O(n)` (`≈ n/2`) threshold over-states how much leakage a sparse-secret deployment can tolerate.
 
 ## Real-World Usage

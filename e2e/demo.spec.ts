@@ -111,6 +111,42 @@ test.describe('the attack, actually run', () => {
   });
 });
 
+test.describe('the approximate-hint challenge (Algorithm 3)', () => {
+  test('the default seed recovers, and the audit agrees with the verdict', async ({ page }) => {
+    await gotoLab(page);
+    await expect(page.locator('#ch-verdict')).toContainText('SECRET RECOVERED');
+    await expect(page.locator('#ch-match')).toContainText('exact — all 128 coordinates');
+    await expect(page.locator('#ch-residual')).toContainText('explains every verification sample');
+    await expect(page.locator('#ch-trace tr')).toHaveCount(4);
+    await expect(page.locator('#ch-trace .sweep-ok')).toHaveCount(4);
+    await expect(page.locator('#ch-rounds button').first()).toHaveText('Round 1 · j = 8');
+  });
+
+  test('a failing seed is reported as a failure, not re-rolled', async ({ page }) => {
+    await gotoLab(page);
+    await page.locator('#ch-seed').fill('8');
+    await page.locator('#ch-run').click();
+    await expect(page.locator('#ch-verdict')).toContainText('RECOVERY FAILED');
+    await expect(page.locator('#ch-match')).toContainText('120/128 coordinates correct');
+    await expect(page.locator('#ch-residual')).toContainText('rejected');
+    await expect(page.locator('#ch-trace .sweep-bad')).toHaveCount(4);
+  });
+
+  test('the 40-seed measurement matches the stated default rate', async ({ page }) => {
+    await gotoLab(page);
+    await page.locator('#ch-measure').click();
+    await expect(page.locator('#ch-success')).toContainText('7/40 exact recoveries (17.5%) at m = 16');
+  });
+
+  test('the Python downloads are served beside the page', async ({ page }) => {
+    await gotoLab(page);
+    for (const href of ['challenge/student.py', 'challenge/reference.py', 'challenge/lwe_hints.py', 'challenge/lwe-hints-challenge.zip']) {
+      const res = await page.request.get(href);
+      expect(res.status(), href).toBe(200);
+    }
+  });
+});
+
 test.describe('toy Gaussian illustration', () => {
   test('reports the sample size, cumulative gap and predicted spread at h = 32', async ({ page }) => {
     await gotoLab(page);

@@ -175,10 +175,11 @@
           <li><a class="exhibit-strip-item" href="#mechanism"><span class="exhibit-strip-num" aria-hidden="true">04</span> How it works</a></li>
           <li><a class="exhibit-strip-item" href="#whylog"><span class="exhibit-strip-num" aria-hidden="true">05</span> Finding positions</a></li>
           <li><a class="exhibit-strip-item" href="#attack"><span class="exhibit-strip-num" aria-hidden="true">06</span> Run it: recover a real secret</a></li>
-          <li><a class="exhibit-strip-item" href="#gaa"><span class="exhibit-strip-num" aria-hidden="true">07</span> Gaussian intuition</a></li>
-          <li><a class="exhibit-strip-item" href="#origins"><span class="exhibit-strip-num" aria-hidden="true">08</span> Where hints come from</a></li>
-          <li><a class="exhibit-strip-item" href="#calculator"><span class="exhibit-strip-num" aria-hidden="true">09</span> Threat-scenario calculator</a></li>
-          <li><a class="exhibit-strip-item" href="#selfcheck"><span class="exhibit-strip-num" aria-hidden="true">10</span> Self-check and sources</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">07</span> The approximate-hint challenge</a></li>
+          <li><a class="exhibit-strip-item" href="#gaa"><span class="exhibit-strip-num" aria-hidden="true">08</span> Gaussian intuition</a></li>
+          <li><a class="exhibit-strip-item" href="#origins"><span class="exhibit-strip-num" aria-hidden="true">09</span> Where hints come from</a></li>
+          <li><a class="exhibit-strip-item" href="#calculator"><span class="exhibit-strip-num" aria-hidden="true">10</span> Threat-scenario calculator</a></li>
+          <li><a class="exhibit-strip-item" href="#selfcheck"><span class="exhibit-strip-num" aria-hidden="true">11</span> Self-check and sources</a></li>
         </ol>
       </nav>
 
@@ -208,7 +209,7 @@
         <ul class="tldr-points">
           <li><strong>Who's exposed:</strong> sparse-secret FHE / bootstrapping deployments with a side-channel leakage path.</li>
           <li><strong>Safer pattern:</strong> raise the Hamming weight h, mask / rate-limit leakage, and treat hint-availability as part of the threat model.</li>
-          <li><strong>What this is:</strong> an estimator of <em>hint counts</em> at the paper's parameters — no lattice reduction there — plus <a href="#attack">one toy-parameter instance where the recovery is actually run</a>, and <a href="#gaa">a separate central-limit illustration</a> for raw perfect-hint values.</li>
+          <li><strong>What this is:</strong> an estimator of <em>hint counts</em> at the paper's parameters, plus two toy-parameter recoveries that actually run — <a href="#attack">one from perfect hints</a> and <a href="#challenge">the paper's own Algorithm 3 on approximate hints</a>, with a Python challenge — and <a href="#gaa">a separate central-limit illustration</a> for raw perfect-hint values.</li>
         </ul>
         <p class="tldr-cite muted">
           Visualizing one result of Hhan et al., <em>“From Perfect to Approximate
@@ -461,10 +462,10 @@
         <p class="muted">
           <strong>Toy parameters, stated plainly:</strong> <code>n</code> in the
           hundreds and a 12-bit modulus, not <code>n = 2¹⁵</code> with a 700-bit one.
-          And this is <em>not</em> a re-run of ePrint 2026/1081 — that method handles
-          <em>approximate</em> hints, leans on the GAA, and finishes with lattice
-          reduction, so its hint count is a different number from the one below and
-          neither validates the other. What this does demonstrate, on a real instance
+          And this section is <em>not</em> the method of ePrint 2026/1081 — that one
+          handles <em>approximate</em> hints by correlation and peeling, analysed under
+          the GAA, and <a href="#challenge">runs in the next section</a>. Its hint count
+          is a different number from the one below and neither validates the other. What this does demonstrate, on a real instance
           rather than in prose, is the structure they share: locating <em>which</em>
           coordinates are nonzero is the expensive part, that search costs on the order
           of <code>h·log₂(n/h)</code>, and the total therefore scales with <code>h</code>
@@ -537,6 +538,135 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <!-- 4a-quater. The paper's own Algorithm 3 on approximate hints, plus the Python challenge. -->
+      <section class="card" id="challenge">
+        <h2>The challenge: recover a key from approximate hints</h2>
+        <p>
+          <strong>One hidden key. One random hint per call. Recover every coordinate.</strong>
+          The section above used perfect hints and linear algebra. This one runs the
+          paper's own method — Hhan et al.'s Algorithm 3, <code>NONZEROENTRYGUESS</code> —
+          on <em>approximate</em> hints at toy parameters, then hands you the same harness
+          in Python to beat.
+        </p>
+        <p class="muted">
+          Each hint is <code>(v, l)</code> with <code>l = ⟨v, s⟩ + e</code> over the
+          <strong>integers</strong>, not modulo <code>q</code>; <code>v</code> is uniform on
+          <code>[−q/2, q/2]</code>, <code>q = 4093</code>, and <code>e</code> is a rounded
+          Gaussian with <code>σ = 3.19</code>. The secret has exactly <code>h</code> entries
+          in <code>{−1, +1}</code>. Recovery is probabilistic: failures are shown, never
+          silently re-rolled.
+        </p>
+
+        <div class="calc-grid ch-grid">
+          <label class="calc-row">
+            <span>Dimension n</span>
+            <select id="ch-n">
+              <option value="64">64</option>
+              <option value="128" selected>128</option>
+              <option value="256">256</option>
+            </select>
+          </label>
+          <label class="calc-row">
+            <span>Hamming weight h</span>
+            <select id="ch-h">
+              <option value="2">2</option>
+              <option value="4" selected>4</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <label class="calc-row">
+            <span>Hints to request m <span class="calc-hint muted">1–256</span></span>
+            <input type="number" id="ch-m" min="1" max="256" step="1" value="16" />
+          </label>
+          <label class="calc-row">
+            <span>Seed <span class="calc-hint muted">same seed, same instance in Python</span></span>
+            <input type="number" id="ch-seed" min="1" step="1" value="7" />
+          </label>
+        </div>
+        <div class="calc-scenarios">
+          <button type="button" class="scenario-btn" id="ch-run">Run Algorithm 3</button>
+          <button type="button" class="scenario-btn" id="ch-reroll">New random seed</button>
+          <button type="button" class="scenario-btn" id="ch-measure">Measure 40 fresh seeds</button>
+        </div>
+
+        <dl class="atk-grid">
+          <dt>1 · Instance</dt><dd id="ch-instance">—</dd>
+          <dt>2 · Hint accounting</dt><dd id="ch-budget">—</dd>
+          <dt>3 · Recovered key</dt><dd id="ch-match">—</dd>
+          <dt>4 · Independent LWE check</dt><dd id="ch-residual">—</dd>
+          <dt>5 · Fresh-seed success rate</dt><dd id="ch-success">Not measured yet.</dd>
+        </dl>
+        <p class="calc-result" id="ch-verdict" aria-live="polite">—</p>
+        <p class="muted ch-benchmark">
+          <strong>Measured default:</strong> at n = 128, h = 4 and the paper's setting
+          m = 2h·log₂h = 16, Algorithm 3 recovers the key on roughly 18% of seeds
+          (40-seed run: 7/40). The default seed 7 is one of the successes — press
+          &ldquo;Measure 40 fresh seeds&rdquo; to see the rate, or raise m.
+        </p>
+
+        <h3>Watch correlation and peeling</h3>
+        <p class="muted">
+          For each remaining coordinate, compute <code>Xⱼ = ⟨Aⱼ, c⟩</code>. Select the
+          largest <code>|Xⱼ|</code>, take its sign, subtract <code>sⱼ·Aⱼ</code> from
+          <code>c</code>, drop that column, and repeat <code>h</code> times. Bars show
+          <code>|Xⱼ|</code> divided by the paper's <code>µ = m·q²/12</code>. Gold marks a
+          planted nonzero, revealed only in the post-run audit; red marks a wrong pick.
+        </p>
+        <div class="calc-scenarios" id="ch-rounds" role="group" aria-label="Algorithm 3 round"></div>
+        <ol class="ch-leaders" id="ch-leaders" aria-label="Top absolute correlation scores this round"></ol>
+        <p class="muted" id="ch-caption">—</p>
+        <div class="table-wrap" role="region" tabindex="0" aria-label="Algorithm 3 round trace (scroll horizontally to see all columns)">
+          <table class="atk-sweep-table" id="ch-trace-table">
+            <thead>
+              <tr>
+                <th scope="col">Round</th>
+                <th scope="col">Index</th>
+                <th scope="col">Sign</th>
+                <th scope="col">Score / µ</th>
+                <th scope="col">Runner-up / µ</th>
+                <th scope="col">Audit</th>
+              </tr>
+            </thead>
+            <tbody id="ch-trace"></tbody>
+          </table>
+        </div>
+
+        <h3 id="challenge-python">Your Python workbench</h3>
+        <div class="ch-workbench">
+          <div>
+            <p>
+              Download the files into one folder, replace <code>recover()</code> in
+              <code>student.py</code>, then run <code>python3 student.py</code>.
+              <code>reference.py</code> is Algorithm 3 as run above; the same seed gives the
+              same instance in both. Python 3.10+, no third-party packages.
+            </p>
+            <div class="calc-scenarios">
+              <a class="scenario-btn" href="challenge/lwe-hints-challenge.zip" download>Download all (.zip)</a>
+              <a class="scenario-btn" href="challenge/student.py" download>student.py</a>
+              <a class="scenario-btn" href="challenge/reference.py" download>reference.py</a>
+              <a class="scenario-btn" href="challenge/lwe_hints.py" download>lwe_hints.py</a>
+              <a class="scenario-btn" href="challenge/test_challenge.py" download>test_challenge.py</a>
+            </div>
+          </div>
+          <pre class="verify" role="region" tabindex="0" aria-label="Python oracle usage"><code>from lwe_hints import HintLab
+
+lab = HintLab(n=128, h=4, seed=7, sigma=3.19)
+hints = [lab.hint() for _ in range(16)]
+
+candidate = recover(hints, lab.n, lab.h)
+result = lab.submit(candidate)
+# exact, correct_coordinates, hints_used,
+# max_residual, error_bound + post-run audit</code></pre>
+        </div>
+        <p class="muted">
+          The local source necessarily contains the planted secret, so this is a teaching
+          harness, not a cheat-proof judge: use only the public parameters and the returned
+          hints while solving. No real device, third-party key, or network target is
+          involved. This is a small-scale implementation of Algorithm 3, not a paper-scale
+          reproduction or a leakage demonstration.
+        </p>
       </section>
 
       <!-- 4a-ter. Toy CLT intuition; explicitly not a test of the paper's GAA. -->
@@ -768,15 +898,14 @@
         <details>
           <summary>Does this demo run the attack?</summary>
           <p>
-            <strong>Not the paper's attack.</strong> The estimator computes hint
-            <em>counts</em> with plain arithmetic (<code>C·h·log₂h</code> vs
-            <code>n/2</code>): no lattice reduction, no side channel, no network,
+            <strong>At toy scale, yes; at the paper's scale, no.</strong> The
+            estimator computes hint <em>counts</em> with plain arithmetic
+            (<code>C·h·log₂h</code> vs <code>n/2</code>): no side channel, no network,
             and the same input gives the same output.
-            <a href="#attack">Run it</a>, further up, does perform a genuine
-            secret recovery on a real LWE instance from a seeded generator — but
-            with <em>perfect</em> hints at toy parameters, finishing in Gaussian
-            elimination rather than lattice reduction, so its hint count is its
-            own number.
+            <a href="#challenge">The challenge</a> runs the paper's own Algorithm 3 on
+            approximate hints at n ≤ 256 and reports its measured success rate.
+            <a href="#attack">Run it</a> performs a separate perfect-hint recovery,
+            finishing in Gaussian elimination, so its hint count is its own number.
           </p>
         </details>
       </section>
@@ -845,12 +974,22 @@
             the estimator built on it.
           </li>
           <li>
-            <strong>The attack that runs here is not the paper's.</strong>
+            <strong>Algorithm 3 runs at toy scale only.</strong>
+            <a href="#challenge">The challenge</a> runs the paper's
+            <code>NONZEROENTRYGUESS</code> on approximate integer hints at
+            n ≤ 256 and q = 4093 — not at n = 2¹⁵ with the paper's moduli. Its
+            measured success rate is a property of these toy instances; it does not
+            re-derive the paper's GAA lower bound or its Table 1 numbers. The local
+            Python harness contains the planted secret, so it is a teaching aid, not a
+            judge.
+          </li>
+          <li>
+            <strong>The perfect-hint recovery is not the paper's method.</strong>
             <a href="#attack">Run it</a> above performs a genuine secret recovery —
             real LWE instance, real hints, real Gaussian elimination, and two
             independent checks that the recovered vector is the secret — but with
             <em>perfect</em> hints at toy parameters (n in the hundreds, q = 3329),
-            finishing in linear algebra rather than lattice reduction. Its hint count
+            finishing in Gaussian elimination. Its hint count
             is its own number. Its adaptive group-testing prediction is h·⌈log₂(n/h)⌉ + h,
             including value hints. This does not derive the paper's O(h log h) law,
             its constant C = 2, or its approximate-hint results.
@@ -872,8 +1011,10 @@
             <strong>Hints presuppose a leakage channel</strong> this demo does not
             model. In the estimator and the threat calculator, "recoverable" means the
             hint <em>budget</em> is met at paper-scale parameters — not that an attack
-            was run there. The one place an attack <em>is</em> run is
-            <a href="#attack">the toy-parameter recovery</a>, which says so on its face.
+            was run there. The two places an attack <em>is</em> run are
+            <a href="#attack">the perfect-hint recovery</a> and
+            <a href="#challenge">the Algorithm 3 challenge</a>, both at toy parameters
+            and both saying so on their face.
           </li>
         </ul>
       </section>

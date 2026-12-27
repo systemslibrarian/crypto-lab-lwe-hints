@@ -1,5 +1,8 @@
 # LWE Hints Challenge
 
+The interactive version runs in the lab itself:
+https://systemslibrarian.github.io/crypto-lab-lwe-hints/#challenge
+
 Recover a hidden sparse-ternary secret from as few approximate hints as possible.
 The oracle returns one hint per call:
 
@@ -37,8 +40,10 @@ coordinates, hints used, and an independent modular-LWE residual check.
 
 This is a genuine small-scale recovery algorithm, but recovery is probabilistic.
 A failed run is a failed run; do not silently reroll it when reporting results.
-The fitted hint budget `floor(2*h*log2(h))` is a heuristic under the paper's
-Gaussian Approximation Assumption, not a guarantee for every seed.
+The paper's experimental setting `m = round(2*h*log2(h))` (C = 2) is a
+heuristic under its Gaussian Approximation Assumption, not a guarantee for every
+seed: at the default n=128, h=4, m=16 the reference recovers the key on roughly
+18% of seeds (40-seed run: 7/40), and seed 7 happens to be one of the successes.
 
 The local source necessarily contains the planted secret. It is a teaching
 harness, not a cheat-proof judging service; do not inspect `_secret` or the PRNG

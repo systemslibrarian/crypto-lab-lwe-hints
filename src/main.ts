@@ -16,6 +16,17 @@ import {
   PARAM_SETS,
 } from './model';
 import { recoverSecret, sweepHammingWeights } from './attack';
+import {
+  CH_Q,
+  CH_SIGMA,
+  CH_ERROR_BOUND,
+  CH_VERIFY_SAMPLES,
+  CH_SEED_STRIDE,
+  measureSuccess,
+  paperHintSetting,
+  runChallenge,
+  type ChallengeResult,
+} from './challenge';
 import { observeGaa, probeVariance, type GaaObservation } from './gaa';
 import { parseLeakageProfile, profileOutcome } from './profile';
 import { trackExhibitStrip } from './strip';
@@ -95,7 +106,8 @@ function writeUrlState(): void {
   const p = new URLSearchParams();
   p.set('h', String(h));
   p.set('nexp', String(nExp));
-  history.replaceState(null, '', `${location.pathname}?${p.toString()}`);
+  // Keep the #section anchor, so deep links (and the old /challenge/ redirect) still land.
+  history.replaceState(null, '', `${location.pathname}?${p.toString()}${location.hash}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -832,6 +844,188 @@ function setupSelfCheck(): void {
 }
 
 // ---------------------------------------------------------------------------
+// Exhibit: the approximate-hint challenge (Algorithm 3, NONZEROENTRYGUESS).
+// ---------------------------------------------------------------------------
+// Every string is read off the ChallengeResult just computed. Gold (planted)
+// and the audit column use the secret only after the guess is complete.
+
+let chRun: ChallengeResult | null = null;
+let chRound = 0;
+
+const chScale = (m: number): number => (m * CH_Q * CH_Q) / 12;
+
+interface ChallengeInputs {
+  n: number;
+  h: number;
+  m: number;
+  seed: number;
+}
+
+function challengeInputs(): ChallengeInputs {
+  return {
+    n: Number(el<HTMLSelectElement>('ch-n').value),
+    h: Number(el<HTMLSelectElement>('ch-h').value),
+    m: Math.floor(Number(el<HTMLInputElement>('ch-m').value)),
+    seed: Math.floor(Number(el<HTMLInputElement>('ch-seed').value)),
+  };
+}
+
+function drawChallengeRound(): void {
+  if (!chRun) return;
+  const r = chRun.rounds[chRound];
+  const scale = chScale(chRun.m);
+  const max = Math.max(...r.leaders.map((x) => Math.abs(x.score) / scale), 0.001);
+  const support = new Set(chRun.plantedSupport);
+  const correct = new Set(chRun.correctIndices);
+  const list = el('ch-leaders');
+  list.replaceChildren();
+  for (const entry of r.leaders) {
+    const value = Math.abs(entry.score) / scale;
+    const li = document.createElement('li');
+    li.className = 'ch-leader';
+    const label = document.createElement('span');
+    label.textContent = `j = ${entry.index}`;
+    const track = document.createElement('span');
+    track.className = 'ch-track';
+    const fill = document.createElement('span');
+    fill.className =
+      'ch-fill' +
+      (support.has(entry.index) ? ' planted' : '') +
+      (entry.index === r.index && !correct.has(entry.index) ? ' wrong' : '');
+    fill.style.width = `${(value / max) * 100}%`;
+    track.append(fill);
+    const out = document.createElement('output');
+    out.textContent = value.toFixed(3);
+    li.append(label, track, out);
+    list.append(li);
+  }
+  el('ch-caption').textContent =
+    `Round ${r.step}: selected j = ${r.index}, sign ${signed(r.sign)}, score/µ = ${(r.score / scale).toFixed(3)}, ` +
+    `runner-up ${(r.runnerUpAbs / scale).toFixed(3)} · ` +
+    (correct.has(r.index) ? 'correct coordinate and sign.' : 'incorrect at post-run audit.');
+}
+
+function buildChallengeRounds(): void {
+  if (!chRun) return;
+  const box = el('ch-rounds');
+  box.replaceChildren();
+  chRun.rounds.forEach((r, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scenario-btn' + (i === chRound ? ' active' : '');
+    b.textContent = `Round ${r.step} · j = ${r.index}`;
+    b.setAttribute('aria-pressed', String(i === chRound));
+    b.addEventListener('click', () => {
+      chRound = i;
+      buildChallengeRounds();
+      drawChallengeRound();
+    });
+    box.append(b);
+  });
+}
+
+function renderChallenge(r: ChallengeResult): void {
+  chRun = r;
+  chRound = 0;
+  el('ch-instance').textContent =
+    `n = ${r.n}, h = ${r.h}, q = ${CH_Q}, σ = ${CH_SIGMA}, seed ${r.seed} · ` +
+    `${CH_VERIFY_SAMPLES} independent mod-q LWE samples held back for the check`;
+  el('ch-budget').textContent =
+    `${r.m} integer approximate hints · paper's setting ⌊2h·log₂h⌉ = ${paperHintSetting(r.h)} · ` +
+    `prior n/2 = ${fmt(r.n / 2)}`;
+  el('ch-match').textContent = r.exact
+    ? `exact — all ${r.n} coordinates, including all ${r.h} signs`
+    : `MISMATCH — ${r.correctCoordinates}/${r.n} coordinates correct; ` +
+      `${r.correctIndices.length}/${r.h} selected nonzeros correct`;
+  el('ch-residual').textContent =
+    `max |b − A·ŝ| = ${fmt(r.maxResidual)} ` +
+    (r.maxResidual <= CH_ERROR_BOUND
+      ? `≤ ${CH_ERROR_BOUND}, so the candidate explains every verification sample`
+      : `> ${CH_ERROR_BOUND}, so the candidate is rejected`);
+  const box = el('ch-verdict');
+  box.className = `calc-result ${r.exact ? 'recoverable' : 'not-yet'}`;
+  box.innerHTML = r.exact
+    ? `<strong>SECRET RECOVERED.</strong> Algorithm 3 used ${r.m} approximate hints to recover this ` +
+      `${r.n}-coordinate key exactly. One successful seed is not a guarantee — measure the rate.`
+    : `<strong>RECOVERY FAILED.</strong> This seed and hint budget did not recover the key. ` +
+      `The failed trace is kept below; try more hints or another seed.`;
+  const scale = chScale(r.m);
+  const correct = new Set(r.correctIndices);
+  el('ch-trace').replaceChildren(
+    ...r.rounds.map((round) => {
+      const tr = document.createElement('tr');
+      for (const text of [
+        String(round.step),
+        String(round.index),
+        signed(round.sign),
+        (round.score / scale).toFixed(3),
+        (round.runnerUpAbs / scale).toFixed(3),
+      ]) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.append(td);
+      }
+      const ok = correct.has(round.index);
+      const td = document.createElement('td');
+      td.textContent = ok ? 'correct' : 'incorrect';
+      td.className = ok ? 'sweep-ok' : 'sweep-bad';
+      tr.append(td);
+      return tr;
+    }),
+  );
+  buildChallengeRounds();
+  drawChallengeRound();
+}
+
+function runChallengeExhibit(): void {
+  el('ch-success').textContent = 'Not measured yet.';
+  try {
+    const p = challengeInputs();
+    renderChallenge(runChallenge(p.n, p.h, p.seed, p.m));
+  } catch (e) {
+    const box = el('ch-verdict');
+    box.className = 'calc-result not-yet';
+    box.textContent = (e as Error).message;
+  }
+}
+
+async function measureChallenge(): Promise<void> {
+  const b = el<HTMLButtonElement>('ch-measure');
+  b.disabled = true;
+  b.textContent = 'Measuring 40 seeds…';
+  await new Promise(requestAnimationFrame);
+  try {
+    const p = challengeInputs();
+    const rate = measureSuccess(p.n, p.h, p.seed, p.m, 40);
+    el('ch-success').textContent =
+      `${rate.successes}/${rate.trials} exact recoveries ` +
+      `(${((rate.successes / rate.trials) * 100).toFixed(1)}%) at m = ${p.m} · ` +
+      `mean ${rate.meanCorrect.toFixed(1)}/${p.n} coordinates correct · ` +
+      `seeds ${p.seed}, ${p.seed} + ${fmt(CH_SEED_STRIDE)}, …`;
+  } catch (e) {
+    el('ch-success').textContent = (e as Error).message;
+  } finally {
+    b.disabled = false;
+    b.textContent = 'Measure 40 fresh seeds';
+  }
+}
+
+function setupChallenge(): void {
+  el<HTMLButtonElement>('ch-run').addEventListener('click', runChallengeExhibit);
+  el<HTMLButtonElement>('ch-measure').addEventListener('click', () => void measureChallenge());
+  el<HTMLButtonElement>('ch-reroll').addEventListener('click', () => {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    el<HTMLInputElement>('ch-seed').value = String((buf[0] % 2_000_000_000) + 1);
+    runChallengeExhibit();
+  });
+  for (const id of ['ch-n', 'ch-h', 'ch-m', 'ch-seed']) {
+    el(id).addEventListener('change', runChallengeExhibit);
+  }
+  runChallengeExhibit();
+}
+
+// ---------------------------------------------------------------------------
 // Exhibit: the attack, actually run.
 // ---------------------------------------------------------------------------
 // Every string written below is read off the RecoveryResult that recoverSecret()
@@ -1236,6 +1430,8 @@ function init(): void {
   el<HTMLSelectElement>('atk-h').addEventListener('change', runAttack);
   el<HTMLInputElement>('atk-seed').addEventListener('change', runAttack);
   runAttack();
+
+  setupChallenge();
 
   buildGaaWeights();
   el<HTMLInputElement>('gaa-seed').addEventListener('change', renderGaa);

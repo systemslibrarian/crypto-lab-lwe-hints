@@ -380,6 +380,22 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#atk-sweep-body')).not.toBeEmpty();
   await scan(page, `${theme} / hint sweep`);
 
+  // The approximate-hint challenge: the default seed recovers, seed 8 fails,
+  // a later round is selected, and the 40-seed measurement is rendered.
+  await expect(page.locator('#ch-verdict')).toContainText('SECRET RECOVERED');
+  await scan(page, `${theme} / challenge recovered`);
+
+  await page.locator('#ch-seed').fill('8');
+  await page.locator('#ch-run').click();
+  await expect(page.locator('#ch-verdict')).toContainText('RECOVERY FAILED');
+  await page.locator('#ch-rounds button').nth(2).click();
+  await expect(page.locator('#ch-rounds button').nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await scan(page, `${theme} / challenge failed, round 3`);
+
+  await page.locator('#ch-measure').click();
+  await expect(page.locator('#ch-success')).toContainText('exact recoveries');
+  await scan(page, `${theme} / challenge measured`);
+
   // The what-if log: add an entry, then reset it.
   await page.locator('#wl-add').click();
   await expect(page.locator('#wl-status')).not.toBeEmpty();
