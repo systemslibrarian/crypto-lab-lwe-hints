@@ -853,6 +853,8 @@ let chRun: ChallengeResult | null = null;
 let chRound = 0;
 
 const chScale = (m: number): number => (m * CH_Q * CH_Q) / 12;
+/** Three decimals with a true Unicode minus, matching the sign column (−2.037, not -2.037). */
+const minusFixed = (x: number): string => x.toFixed(3).replace('-', '−');
 
 interface ChallengeInputs {
   n: number;
@@ -900,7 +902,7 @@ function drawChallengeRound(): void {
     list.append(li);
   }
   el('ch-caption').textContent =
-    `Round ${r.step}: selected j = ${r.index}, sign ${signed(r.sign)}, score/µ = ${(r.score / scale).toFixed(3)}, ` +
+    `Round ${r.step}: selected j = ${r.index}, sign ${signed(r.sign)}, score/µ = ${minusFixed(r.score / scale)}, ` +
     `runner-up ${(r.runnerUpAbs / scale).toFixed(3)} · ` +
     (correct.has(r.index) ? 'correct coordinate and sign.' : 'incorrect at post-run audit.');
 }
@@ -958,7 +960,7 @@ function renderChallenge(r: ChallengeResult): void {
         String(round.step),
         String(round.index),
         signed(round.sign),
-        (round.score / scale).toFixed(3),
+        minusFixed(round.score / scale),
         (round.runnerUpAbs / scale).toFixed(3),
       ]) {
         const td = document.createElement('td');
