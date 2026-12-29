@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Dark is the only theme. Pin it before first paint, and overwrite any
+    // 'light' a visitor stored back when the header carried a theme toggle.
+    (function () {
+      try {
+        localStorage.setItem('theme', 'dark');
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+  <style>
+    /* This page shows for a moment before it moves on: keep it dark too. */
+    :root { color-scheme: dark; }
+    body { margin: 2rem; background: #0b1512; color: #e6f1ec; font: 1.125rem/1.6 system-ui, sans-serif; }
+    a { color: #7fe3c0; }
+  </style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>The LWE Hints Challenge — moved into the lab</title>
   <meta name="robots" content="noindex">
